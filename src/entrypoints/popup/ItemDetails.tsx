@@ -3,6 +3,7 @@ import { CipherRepromptType } from "@bitwarden/sdk-internal";
 import { useNavigate, useParams } from "@solidjs/router";
 import { createMemo, createSignal, For, Show, useContext } from "solid-js";
 import { Button } from "../../components/Button";
+import { ScrollArea } from "../../components/ScrollArea";
 import { fieldsOf } from "./fields";
 import { VaultContext } from "./VaultView";
 
@@ -15,20 +16,22 @@ export function ItemDetails() {
   const asksForPassword = () => item().reprompt === CipherRepromptType.Password;
 
   return (
-    <div class="flex flex-col gap-3 px-4 py-3">
-      <div class="flex items-center gap-2">
-        <Button intent="quiet" aria-label="Back to the list" onClick={() => navigate(-1)}>
-          <div class="i-lucide-arrow-left text-[18px]" />
-        </Button>
-        <h1 class="m-0 min-w-0 break-words text-[16px] font-medium">{item().name}</h1>
+    <ScrollArea>
+      <div class="flex flex-col gap-3 px-4 py-3">
+        <div class="flex items-center gap-2">
+          <Button intent="quiet" aria-label="Back to the list" onClick={() => navigate(-1)}>
+            <div class="i-lucide-arrow-left text-[18px]" />
+          </Button>
+          <h1 class="m-0 min-w-0 break-words text-[16px] font-medium">{item().name}</h1>
+        </div>
+        <Show when={asksForPassword()}>
+          <div class="text-detail">This item asks for the master password again. That is not supported yet, so its secrets stay hidden.</div>
+        </Show>
+        <For each={fieldsOf(item())}>
+          {field => <FieldRow field={field} isLocked={field.isSecret && (asksForPassword() || !item().viewPassword)} />}
+        </For>
       </div>
-      <Show when={asksForPassword()}>
-        <div class="text-detail">This item asks for the master password again. That is not supported yet, so its secrets stay hidden.</div>
-      </Show>
-      <For each={fieldsOf(item())}>
-        {field => <FieldRow field={field} isLocked={field.isSecret && (asksForPassword() || !item().viewPassword)} />}
-      </For>
-    </div>
+    </ScrollArea>
   );
 }
 

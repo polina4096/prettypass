@@ -1,0 +1,19 @@
+.scrollbar {
+  --os-size: 12px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 2px;
+
+  --os-track-border-radius: 6px;
+  --os-track-bg-hover: color-mix(in srgb, var(--color-text) 10%, transparent);
+  --os-track-bg-active: color-mix(in srgb, var(--color-text) 10%, transparent);
+
+  --os-handle-border-radius: 6px;
+  --os-handle-bg: color-mix(in srgb, var(--color-text) 35%, transparent);
+  --os-handle-bg-hover: color-mix(in srgb, var(--color-text) 50%, transparent);
+  --os-handle-bg-active: color-mix(in srgb, var(--color-text) 50%, transparent);
+
+  /* The handle is thin until the pointer is on it. */
+  --os-handle-perpendicular-size: 70%;
+  --os-handle-perpendicular-size-hover: 100%;
+  --os-handle-perpendicular-size-active: 100%;
+}

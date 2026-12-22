@@ -2,8 +2,12 @@ import type { CipherListView } from "@bitwarden/sdk-internal";
 import { useSearchParams } from "@solidjs/router";
 import { createMemo, For, onSettled, Show, useContext } from "solid-js";
 import { searchItems } from "../../bitwarden/search";
+import { ScrollArea } from "../../components/ScrollArea";
 import { ItemIcon } from "./ItemIcon";
 import { VaultContext } from "./VaultView";
+
+/** How far the list was scrolled when it was last on screen, for coming back from an item. */
+let lastScrollTop = 0;
 
 export function ItemList() {
   const vault = useContext(VaultContext);
@@ -14,13 +18,22 @@ export function ItemList() {
   const found = createMemo(() => searchItems(vault().items, query()));
 
   let input!: HTMLInputElement;
+  let list!: HTMLDivElement;
 
   // The `autofocus` attribute only works when the popup opens, and not when coming back from an item.
-  onSettled(() => input.focus({ preventScroll: true }));
+  onSettled(() => {
+    input.focus();
+    list.scrollTop = lastScrollTop;
+  });
+
+  const search = (query: string) => {
+    setParams({ q: query }, { replace: true });
+    list.scrollTop = 0;
+  };
 
   return (
     <>
-      <div class="sticky top-10 z-1 border-0 border-b border-faint border-solid bg-bg">
+      <div class="border-0 border-b border-faint border-solid">
         <input
           class="h-10 w-full border-none bg-transparent px-4 placeholder:text-detail focus-visible:outline-none"
           type="search"
@@ -29,19 +42,21 @@ export function ItemList() {
           ref={input}
           spellcheck={false}
           value={query()}
-          onInput={event => setParams({ q: event.currentTarget.value }, { replace: true, scroll: true })}
+          onInput={event => search(event.currentTarget.value)}
         />
       </div>
-      <ul class="m-0 list-none px-0">
-        <For each={found()} fallback={<li class="px-4 py-2 text-detail">{query() === "" ? "The vault is empty." : "Nothing found."}</li>}>
-          {item => <ItemRow item={item} />}
-        </For>
-      </ul>
-      <Show when={vault().unreadable > 0}>
-        <div class="px-4 py-2 text-danger">
-          {`Items that could not be decrypted: ${vault().unreadable}`}
-        </div>
-      </Show>
+      <ScrollArea ref={element => list = element} onScroll={() => lastScrollTop = list.scrollTop}>
+        <ul class="m-0 list-none px-0">
+          <For each={found()} fallback={<li class="px-4 py-2 text-detail">{query() === "" ? "The vault is empty." : "Nothing found."}</li>}>
+            {item => <ItemRow item={item} />}
+          </For>
+        </ul>
+        <Show when={vault().unreadable > 0}>
+          <div class="px-4 py-2 text-danger">
+            {`Items that could not be decrypted: ${vault().unreadable}`}
+          </div>
+        </Show>
+      </ScrollArea>
     </>
   );
 }
