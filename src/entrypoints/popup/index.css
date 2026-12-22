@@ -1,0 +1,31 @@
+:root {
+  color: var(--color-text);
+  background-color: var(--color-bg);
+
+  color-scheme: light;
+
+  --color-text: theme("colors.neutral.900");
+  --color-bg: theme("colors.neutral.50");
+}
+
+:root[data-kb-theme="dark"] {
+  color-scheme: dark;
+
+  --color-text: theme("colors.neutral.100");
+  --color-bg: theme("colors.neutral.900");
+}
+
+/*
+ * Chrome sizes the popup to its content, so the width has to be set here.
+ *
+ * The font is set here and not on the root, because Chrome gives the body of
+ * every extension page a font of its own at 75% of the size.
+ */
+body {
+  width: 360px;
+  margin: 0;
+
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
