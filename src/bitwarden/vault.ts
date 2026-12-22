@@ -5,6 +5,7 @@ import { fetchSync } from "./api";
 import { createClient, loadSdk } from "./sdk";
 import { serverUrls } from "./server";
 import { validAccessToken } from "./session";
+import { iconUrl } from "./websites";
 
 export interface Vault {
   /** The items by name, without the ones in the trash and in the archive. */
@@ -12,6 +13,8 @@ export interface Vault {
 
   /** How many items could not be decrypted, and are not in `items`. */
   unreadable: number;
+
+  iconUrl: (item: CipherListView) => string | undefined;
 
   /** Decrypt everything there is about an item. */
   open: (id: string) => Promise<CipherView>;
@@ -36,6 +39,8 @@ export async function loadVault(session: Session): Promise<Vault> {
   return {
     items: items.sort((a, b) => a.name.localeCompare(b.name)),
     unreadable: failures.length + successes.length - items.length,
+
+    iconUrl: item => iconUrl(urls, item),
 
     open: async (id) => {
       const cipher = kept.find(cipher => String(cipher.id) === id);

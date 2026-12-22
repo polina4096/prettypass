@@ -1,26 +1,9 @@
-import type { CipherListView, CipherListViewType } from "@bitwarden/sdk-internal";
+import type { CipherListView } from "@bitwarden/sdk-internal";
 import { useSearchParams } from "@solidjs/router";
 import { createMemo, For, onSettled, Show, useContext } from "solid-js";
 import { searchItems } from "../../bitwarden/search";
+import { ItemIcon } from "./ItemIcon";
 import { VaultContext } from "./VaultView";
-
-type Kind = Extract<CipherListViewType, string> | (CipherListViewType extends infer T ? T extends object ? keyof T : never : never);
-
-const icons = {
-  login: "i-lucide-globe",
-  secureNote: "i-lucide-sticky-note",
-  card: "i-lucide-credit-card",
-  identity: "i-lucide-id-card",
-  sshKey: "i-lucide-terminal",
-  bankAccount: "i-lucide-landmark",
-  passport: "i-lucide-book-user",
-  driversLicense: "i-lucide-car",
-} satisfies Record<Kind, string>;
-
-/** The kind of an item, which the SDK gives as `"identity"` or as `{ login: … }`. */
-function kindOf(type: CipherListViewType): Kind {
-  return typeof type === "string" ? type : Object.keys(type)[0] as Kind;
-}
 
 export function ItemList() {
   const vault = useContext(VaultContext);
@@ -67,7 +50,7 @@ function ItemRow(props: { item: CipherListView }) {
   return (
     <li>
       <a class="hover:bg-hover flex items-center gap-3 px-4 py-1.5 text-text no-underline" href={`#/items/${props.item.id}`}>
-        <div class={["shrink-0 text-[18px] text-detail", icons[kindOf(props.item.type)]]} />
+        <ItemIcon item={props.item} />
         <div class="min-w-0">
           <div class="truncate">{props.item.name}</div>
           <Show when={props.item.subtitle}>

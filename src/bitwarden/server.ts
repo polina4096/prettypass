@@ -1,9 +1,12 @@
 import { browser } from "wxt/browser";
 
-/** Where the two services of a server are, without a slash at the end. */
+/** Where the services of a server are, without a slash at the end. */
 export interface ServerUrls {
   api: string;
   identity: string;
+
+  /** The icons of websites. */
+  icons: string;
 }
 
 /** Bitwarden's own servers, which have a subdomain per service. */
@@ -30,10 +33,14 @@ export function serverUrls(server: string): ServerUrls {
   const cloud = cloudDomains.find(domain => hostname === domain || hostname.endsWith(`.${domain}`));
 
   if (cloud !== undefined) {
-    return { api: `https://api.${cloud}`, identity: `https://identity.${cloud}` };
+    return {
+      api: `https://api.${cloud}`,
+      identity: `https://identity.${cloud}`,
+      icons: `https://icons.${cloud.replace("bitwarden.com", "bitwarden.net")}`,
+    };
   }
 
-  return { api: `${server}/api`, identity: `${server}/identity` };
+  return { api: `${server}/api`, identity: `${server}/identity`, icons: `${server}/icons` };
 }
 
 /**
@@ -42,7 +49,7 @@ export function serverUrls(server: string): ServerUrls {
  * Call this from a click or a key press, otherwise the browser refuses to ask.
  */
 export async function requestAccess(urls: ServerUrls): Promise<void> {
-  const origins = Object.values(urls).map((url) => {
+  const origins = [urls.api, urls.identity].map((url) => {
     const { protocol, hostname } = new URL(url);
 
     return `${protocol}//${hostname}/*`;
