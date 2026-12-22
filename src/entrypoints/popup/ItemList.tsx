@@ -32,7 +32,7 @@ export function ItemList() {
           onInput={event => setParams({ q: event.currentTarget.value }, { replace: true, scroll: true })}
         />
       </div>
-      <ul class="m-0 list-none px-0 py-1.5">
+      <ul class="m-0 list-none px-0">
         <For each={found()} fallback={<li class="px-4 py-2 text-detail">{query() === "" ? "The vault is empty." : "Nothing found."}</li>}>
           {item => <ItemRow item={item} />}
         </For>
