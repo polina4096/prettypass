@@ -1,6 +1,6 @@
 import type { ItemField } from "./fields";
 import { CipherRepromptType } from "@bitwarden/sdk-internal";
-import { useParams } from "@solidjs/router";
+import { useNavigate, useParams } from "@solidjs/router";
 import { createMemo, createSignal, For, Show, useContext } from "solid-js";
 import { Button } from "../../components/Button";
 import { fieldsOf } from "./fields";
@@ -8,6 +8,7 @@ import { VaultContext } from "./VaultView";
 
 export function ItemDetails() {
   const params = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const vault = useContext(VaultContext);
 
   const item = createMemo(() => vault().open(params.id));
@@ -16,7 +17,9 @@ export function ItemDetails() {
   return (
     <div class="flex flex-col gap-3 px-4 py-3">
       <div class="flex items-center gap-2">
-        <a class="text-detail i-lucide-arrow-left shrink-0 text-[18px] hover:text-text" href="#/" aria-label="Back to the list" />
+        <Button intent="quiet" aria-label="Back to the list" onClick={() => navigate(-1)}>
+          <div class="i-lucide-arrow-left text-[18px]" />
+        </Button>
         <h1 class="m-0 min-w-0 break-words text-[16px] font-medium">{item().name}</h1>
       </div>
       <Show when={asksForPassword()}>

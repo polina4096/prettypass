@@ -36,7 +36,7 @@ export function VaultView(props: { children?: Element }) {
 
   return (
     <VaultContext value={vault}>
-      <header class="border-faint sticky top-0 z-1 flex items-center justify-between gap-4 border-0 border-b border-solid bg-bg px-4 py-2.5">
+      <header class="border-faint sticky top-0 z-1 h-10 flex items-center justify-between gap-4 border-0 border-b border-solid bg-bg px-4">
         <div class="text-detail truncate">{session().account.email}</div>
         <form action={signOutAction} method="post">
           <Button type="submit" intent="quiet">Sign out</Button>

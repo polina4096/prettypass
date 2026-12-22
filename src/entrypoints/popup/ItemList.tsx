@@ -1,5 +1,7 @@
 import type { CipherListView, CipherListViewType } from "@bitwarden/sdk-internal";
-import { For, Show, useContext } from "solid-js";
+import { useSearchParams } from "@solidjs/router";
+import { createMemo, For, onSettled, Show, useContext } from "solid-js";
+import { searchItems } from "../../bitwarden/search";
 import { VaultContext } from "./VaultView";
 
 type Kind = Extract<CipherListViewType, string> | (CipherListViewType extends infer T ? T extends object ? keyof T : never : never);
@@ -23,10 +25,32 @@ function kindOf(type: CipherListViewType): Kind {
 export function ItemList() {
   const vault = useContext(VaultContext);
 
+  // The query is in the address, so that it is still there after going back from an item.
+  const [params, setParams] = useSearchParams<{ q: string }>();
+  const query = () => params.q ?? "";
+  const found = createMemo(() => searchItems(vault().items, query()));
+
+  let input!: HTMLInputElement;
+
+  // The `autofocus` attribute only works when the popup opens, and not when coming back from an item.
+  onSettled(() => input.focus({ preventScroll: true }));
+
   return (
     <>
+      <div class="border-faint sticky top-10 z-1 border-0 border-b border-solid bg-bg">
+        <input
+          class="placeholder:text-detail h-10 w-full border-none bg-transparent px-4 focus-visible:outline-none"
+          type="search"
+          aria-label="Search the vault"
+          placeholder="Search"
+          ref={input}
+          spellcheck={false}
+          value={query()}
+          onInput={event => setParams({ q: event.currentTarget.value }, { replace: true, scroll: true })}
+        />
+      </div>
       <ul class="m-0 list-none px-0 py-1.5">
-        <For each={vault().items} fallback={<li class="text-detail px-4 py-2">The vault is empty.</li>}>
+        <For each={found()} fallback={<li class="text-detail px-4 py-2">{query() === "" ? "The vault is empty." : "Nothing found."}</li>}>
           {item => <ItemRow item={item} />}
         </For>
       </ul>
