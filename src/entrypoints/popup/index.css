@@ -6,6 +6,11 @@
 
   --color-text: theme("colors.neutral.900");
   --color-bg: theme("colors.neutral.50");
+  --color-detail: theme("colors.neutral.500");
+  --color-faint: theme("colors.neutral.300");
+  --color-accent: theme("colors.blue.600");
+  --color-on-accent: theme("colors.white");
+  --color-danger: theme("colors.red.700");
 }
 
 :root[data-kb-theme="dark"] {
@@ -13,6 +18,11 @@
 
   --color-text: theme("colors.neutral.100");
   --color-bg: theme("colors.neutral.900");
+  --color-detail: theme("colors.neutral.400");
+  --color-faint: theme("colors.neutral.700");
+  --color-accent: theme("colors.blue.600");
+  --color-on-accent: theme("colors.white");
+  --color-danger: theme("colors.red.400");
 }
 
 /*
@@ -28,4 +38,16 @@ body {
   font-family: system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* The router sets this while the action of a form runs. */
+form[aria-busy="true"] button {
+  pointer-events: none;
+  opacity: 0.6;
 }

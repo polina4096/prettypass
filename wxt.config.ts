@@ -7,6 +7,15 @@ export default defineConfig({
   imports: false,
   manifest: {
     name: "prettypass",
+    permissions: ["storage"],
+
+    // The address of the server is only known when the user types it, so access to it is asked for then.
+    optional_host_permissions: ["https://*/*", "http://*/*"],
+
+    // The SDK is a WebAssembly module, which the default policy does not let run.
+    content_security_policy: {
+      extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
+    },
   },
   vite: () => ({
     plugins: [

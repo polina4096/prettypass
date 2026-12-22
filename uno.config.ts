@@ -24,8 +24,13 @@ export default defineConfig({
   ],
   theme: {
     colors: {
-      text: "var(--color-text)",
-      bg: "var(--color-bg)",
+      "text": "var(--color-text)",
+      "bg": "var(--color-bg)",
+      "detail": "var(--color-detail)",
+      "faint": "var(--color-faint)",
+      "accent": "var(--color-accent)",
+      "on-accent": "var(--color-on-accent)",
+      "danger": "var(--color-danger)",
     },
   },
 });
