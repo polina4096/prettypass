@@ -1,4 +1,4 @@
-import type { CipherListView, CipherView, PasswordManagerClient } from "@bitwarden/sdk-internal";
+import type { CipherListView, CipherView, PasswordManagerClient, TotpResponse } from "@bitwarden/sdk-internal";
 import type { Profile } from "./api";
 import type { Session } from "./session";
 import { fetchSync } from "./api";
@@ -18,6 +18,9 @@ export interface Vault {
 
   /** Decrypt everything there is about an item. */
   open: (id: string) => Promise<CipherView>;
+
+  /** The one-time code that a key gives at a time, in milliseconds since the epoch. */
+  totp: (key: string, time: number) => TotpResponse;
 }
 
 /** Download the vault and decrypt what a list of it shows. */
@@ -51,6 +54,12 @@ export async function loadVault(session: Session): Promise<Vault> {
 
       using client = await unlockedClient(session, profile);
       return await client.vault().ciphers().decrypt(cipher);
+    },
+
+    totp: (key, time) => {
+      using client = createClient(urls);
+
+      return client.vault().totp().generate_totp(key, time);
     },
   };
 }

@@ -1,10 +1,12 @@
 import type { ItemField } from "./fields";
 import { CipherRepromptType } from "@bitwarden/sdk-internal";
 import { useNavigate, useParams } from "@solidjs/router";
-import { createMemo, createSignal, For, Show, useContext } from "solid-js";
+import { createMemo, createSignal, Errored, For, Show, useContext } from "solid-js";
 import { Button } from "../../components/Button";
+import { CopyButton } from "../../components/CopyButton";
 import { ScrollArea } from "../../components/ScrollArea";
 import { fieldsOf } from "./fields";
+import { TotpField } from "./TotpField";
 import { VaultContext } from "./VaultView";
 
 export function ItemDetails() {
@@ -28,7 +30,17 @@ export function ItemDetails() {
           <div class="text-detail">This item asks for the master password again. That is not supported yet, so its secrets stay hidden.</div>
         </Show>
         <For each={fieldsOf(item())}>
-          {field => <FieldRow field={field} isLocked={field.isSecret && (asksForPassword() || !item().viewPassword)} />}
+          {(field) => {
+            const isLocked = () => field.kind !== "text" && (asksForPassword() || !item().viewPassword);
+
+            return (
+              <Show when={field.kind === "totp" && !isLocked()} fallback={<FieldRow field={field} isLocked={isLocked()} />}>
+                <Errored fallback={<div class="text-danger" role="alert">The key of the one-time code can't be read.</div>}>
+                  <TotpField field={field} />
+                </Errored>
+              </Show>
+            );
+          }}
         </For>
       </div>
     </ScrollArea>
@@ -37,22 +49,15 @@ export function ItemDetails() {
 
 function FieldRow(props: { field: ItemField; isLocked: boolean }) {
   const [isRevealed, setRevealed] = createSignal(false);
-  const [isCopied, setCopied] = createSignal(false);
 
   const isLink = () => /^https?:\/\//i.test(props.field.value);
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(props.field.value);
-    setCopied(true);
-    setTimeout(setCopied, 1500, false);
-  };
 
   return (
     <div class="flex items-center gap-3">
       <div class="min-w-0 flex-1">
         <div class="text-[12px] text-detail">{props.field.label}</div>
         <div class="whitespace-pre-wrap break-words">
-          <Show when={!props.field.isSecret || isRevealed()} fallback="••••••••">
+          <Show when={props.field.kind === "text" || isRevealed()} fallback="••••••••">
             <Show when={isLink()} fallback={props.field.value}>
               <a class="text-text" href={props.field.value} target="_blank" rel="noreferrer">{props.field.value}</a>
             </Show>
@@ -60,14 +65,12 @@ function FieldRow(props: { field: ItemField; isLocked: boolean }) {
         </div>
       </div>
       <Show when={!props.isLocked}>
-        <Show when={props.field.isSecret}>
+        <Show when={props.field.kind === "secret"}>
           <Button intent="quiet" aria-label={`${isRevealed() ? "Hide" : "Show"} ${props.field.label}`} onClick={() => setRevealed(shown => !shown)}>
             <div class={["text-[16px]", isRevealed() ? "i-lucide-eye-off" : "i-lucide-eye"]} />
           </Button>
         </Show>
-        <Button intent="quiet" aria-label={`Copy ${props.field.label}`} onClick={() => void copy()}>
-          <div class={["text-[16px]", isCopied() ? "i-lucide-check" : "i-lucide-copy"]} />
-        </Button>
+        <CopyButton label={props.field.label} value={props.field.value} />
       </Show>
     </div>
   );

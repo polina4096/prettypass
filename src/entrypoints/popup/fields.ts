@@ -4,7 +4,9 @@ import { FieldType } from "@bitwarden/sdk-internal";
 export interface ItemField {
   label: string;
   value: string;
-  isSecret: boolean;
+
+  /** `totp` is a secret too: the key that one-time codes are made from. */
+  kind: "text" | "secret" | "totp";
 }
 
 type Section = "login" | "card" | "identity" | "sshKey" | "bankAccount" | "passport" | "driversLicense";
@@ -12,7 +14,7 @@ type Labels = { [S in Section]: Partial<Record<keyof NonNullable<CipherView[S]>,
 
 /** The fields of each kind of item, in the order they are shown in. */
 const labels: Labels = {
-  login: { username: "Username", password: "Password" },
+  login: { username: "Username", password: "Password", totp: "One-time code" },
   card: {
     cardholderName: "Name on card",
     brand: "Brand",
@@ -98,23 +100,31 @@ const secrets = new Set([
   "pin",
 ]);
 
+function kindOf(key: string): ItemField["kind"] {
+  if (key === "totp") {
+    return "totp";
+  }
+
+  return secrets.has(key) ? "secret" : "text";
+}
+
 /** Everything to show about an item, without the fields that are empty. */
 export function fieldsOf(item: CipherView): ItemField[] {
   const own = Object.entries(labels).flatMap(([section, labels]) => {
     const values = (item[section as Section] ?? {}) as Record<string, string | undefined>;
 
-    return Object.entries(labels).map(([key, label]) => ({ label, value: values[key], isSecret: secrets.has(key) }));
+    return Object.entries(labels).map(([key, label]) => ({ label, value: values[key], kind: kindOf(key) }));
   });
 
-  const websites = (item.login?.uris ?? []).map(({ uri }) => ({ label: "Website", value: uri, isSecret: false }));
+  const websites = (item.login?.uris ?? []).map(({ uri }) => ({ label: "Website", value: uri, kind: "text" }));
 
   const custom = (item.fields ?? []).map(({ name, value, type }) => ({
     label: name ?? "",
     value,
-    isSecret: type === FieldType.Hidden,
+    kind: type === FieldType.Hidden ? "secret" : "text",
   }));
 
-  const notes = { label: "Notes", value: item.notes, isSecret: false };
+  const notes = { label: "Notes", value: item.notes, kind: "text" };
 
   return [...own, ...websites, ...custom, notes].filter((field): field is ItemField => !!field.value);
 }
