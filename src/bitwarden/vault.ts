@@ -1,4 +1,5 @@
-import type { CipherListView } from "@bitwarden/sdk-internal";
+import type { CipherListView, CipherView, PasswordManagerClient } from "@bitwarden/sdk-internal";
+import type { Profile } from "./api";
 import type { Session } from "./session";
 import { fetchSync } from "./api";
 import { createClient, loadSdk } from "./sdk";
@@ -11,6 +12,9 @@ export interface Vault {
 
   /** How many items could not be decrypted, and are not in `items`. */
   unreadable: number;
+
+  /** Decrypt everything there is about an item. */
+  open: (id: string) => Promise<CipherView>;
 }
 
 /** Download the vault and decrypt what a list of it shows. */
@@ -21,7 +25,33 @@ export async function loadVault(session: Session): Promise<Vault> {
     loadSdk(),
   ]);
 
-  using client = createClient(urls);
+  const kept = ciphers.filter(cipher => !cipher.deletedDate && !cipher.archivedDate);
+
+  using client = await unlockedClient(session, profile);
+  const { successes, failures } = await client.vault().ciphers().decrypt_list_with_failures(kept);
+
+  // An item whose name can't be decrypted still counts as a success to the SDK, and has an empty name.
+  const items = successes.filter(item => item.name !== "");
+
+  return {
+    items: items.sort((a, b) => a.name.localeCompare(b.name)),
+    unreadable: failures.length + successes.length - items.length,
+
+    open: async (id) => {
+      const cipher = kept.find(cipher => String(cipher.id) === id);
+
+      if (cipher === undefined) {
+        throw new Error("This item is not in the vault.");
+      }
+
+      using client = await unlockedClient(session, profile);
+      return await client.vault().ciphers().decrypt(cipher);
+    },
+  };
+}
+
+async function unlockedClient(session: Session, profile: Profile): Promise<PasswordManagerClient> {
+  const client = createClient(serverUrls(session.account.server));
   using crypto = client.crypto();
 
   await crypto.initialize_user_crypto({
@@ -36,17 +66,5 @@ export async function loadVault(session: Session): Promise<Vault> {
     organizationKeys: new Map(profile.organizations.map(organization => [organization.id, organization.key])),
   });
 
-  using vault = client.vault();
-  using ciphersClient = vault.ciphers();
-
-  const kept = ciphers.filter(cipher => !cipher.deletedDate && !cipher.archivedDate);
-  const { successes, failures } = await ciphersClient.decrypt_list_with_failures(kept);
-
-  // An item whose name can't be decrypted still counts as a success to the SDK, and has an empty name.
-  const items = successes.filter(item => item.name !== "");
-
-  return {
-    items: items.sort((a, b) => a.name.localeCompare(b.name)),
-    unreadable: failures.length + successes.length - items.length,
-  };
+  return client;
 }

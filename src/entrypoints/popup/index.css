@@ -8,6 +8,7 @@
   --color-bg: theme("colors.neutral.50");
   --color-detail: theme("colors.neutral.500");
   --color-faint: theme("colors.neutral.300");
+  --color-hover: theme("colors.neutral.200");
   --color-accent: theme("colors.blue.600");
   --color-on-accent: theme("colors.white");
   --color-danger: theme("colors.red.700");
@@ -20,6 +21,7 @@
   --color-bg: theme("colors.neutral.900");
   --color-detail: theme("colors.neutral.400");
   --color-faint: theme("colors.neutral.700");
+  --color-hover: theme("colors.neutral.800");
   --color-accent: theme("colors.blue.600");
   --color-on-accent: theme("colors.white");
   --color-danger: theme("colors.red.400");
