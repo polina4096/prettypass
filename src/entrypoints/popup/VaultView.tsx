@@ -36,15 +36,15 @@ export function VaultView(props: { children?: Element }) {
 
   return (
     <VaultContext value={vault}>
-      <header class="border-faint sticky top-0 z-1 h-10 flex items-center justify-between gap-4 border-0 border-b border-solid bg-bg px-4">
-        <div class="text-detail truncate">{session().account.email}</div>
+      <header class="sticky top-0 z-1 h-10 flex items-center justify-between gap-4 border-0 border-b border-faint border-solid bg-bg px-4">
+        <div class="truncate text-detail">{session().account.email}</div>
         <form action={signOutAction} method="post">
           <Button type="submit" intent="quiet">Sign out</Button>
         </form>
       </header>
       <main>
-        <Errored fallback={error => <div class="text-danger px-4 py-2" role="alert">{(error() as Error).message}</div>}>
-          <Loading fallback={<div class="text-detail px-4 py-2">Loading…</div>}>
+        <Errored fallback={error => <div class="px-4 py-2 text-danger" role="alert">{(error() as Error).message}</div>}>
+          <Loading fallback={<div class="px-4 py-2 text-detail">Loading…</div>}>
             {props.children}
           </Loading>
         </Errored>

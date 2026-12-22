@@ -47,7 +47,7 @@ function FieldRow(props: { field: ItemField; isLocked: boolean }) {
   return (
     <div class="flex items-center gap-3">
       <div class="min-w-0 flex-1">
-        <div class="text-detail text-[12px]">{props.field.label}</div>
+        <div class="text-[12px] text-detail">{props.field.label}</div>
         <div class="whitespace-pre-wrap break-words">
           <Show when={!props.field.isSecret || isRevealed()} fallback="••••••••">
             <Show when={isLink()} fallback={props.field.value}>

@@ -20,9 +20,9 @@ export function ItemList() {
 
   return (
     <>
-      <div class="border-faint sticky top-10 z-1 border-0 border-b border-solid bg-bg">
+      <div class="sticky top-10 z-1 border-0 border-b border-faint border-solid bg-bg">
         <input
-          class="placeholder:text-detail h-10 w-full border-none bg-transparent px-4 focus-visible:outline-none"
+          class="h-10 w-full border-none bg-transparent px-4 placeholder:text-detail focus-visible:outline-none"
           type="search"
           aria-label="Search the vault"
           placeholder="Search"
@@ -33,12 +33,12 @@ export function ItemList() {
         />
       </div>
       <ul class="m-0 list-none px-0 py-1.5">
-        <For each={found()} fallback={<li class="text-detail px-4 py-2">{query() === "" ? "The vault is empty." : "Nothing found."}</li>}>
+        <For each={found()} fallback={<li class="px-4 py-2 text-detail">{query() === "" ? "The vault is empty." : "Nothing found."}</li>}>
           {item => <ItemRow item={item} />}
         </For>
       </ul>
       <Show when={vault().unreadable > 0}>
-        <div class="text-danger px-4 py-2">
+        <div class="px-4 py-2 text-danger">
           {`Items that could not be decrypted: ${vault().unreadable}`}
         </div>
       </Show>
@@ -49,12 +49,12 @@ export function ItemList() {
 function ItemRow(props: { item: CipherListView }) {
   return (
     <li>
-      <a class="hover:bg-hover flex items-center gap-3 px-4 py-1.5 text-text no-underline" href={`#/items/${props.item.id}`}>
+      <a class="flex items-center gap-3 px-4 py-1.5 text-text no-underline hover:bg-hover" href={`#/items/${props.item.id}`}>
         <ItemIcon item={props.item} />
         <div class="min-w-0">
           <div class="truncate">{props.item.name}</div>
           <Show when={props.item.subtitle}>
-            <div class="text-detail truncate text-[12px]">{props.item.subtitle}</div>
+            <div class="truncate text-[12px] text-detail">{props.item.subtitle}</div>
           </Show>
         </div>
       </a>
