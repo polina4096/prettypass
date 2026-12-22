@@ -14,11 +14,26 @@ export function ItemMenu(props: { item: CipherListView; page: Page }) {
   const vault = useContext(VaultContext);
   const [error, setError] = createSignal<string>();
 
+  /** `undefined` when the key can't be read, because the username and the password can still be filled then. */
+  const currentCode = (key: string) => {
+    try {
+      return vault().totp(key, Date.now()).code;
+    }
+    catch {
+      return undefined;
+    }
+  };
+
   const fill = async () => {
     try {
       const { login } = await vault().open(String(props.item.id));
 
-      await fillPage(props.page, login ?? {});
+      await fillPage(props.page, {
+        username: login?.username,
+        password: login?.password,
+        code: login?.totp && currentCode(login.totp),
+      });
+
       window.close();
     }
     catch (error) {
