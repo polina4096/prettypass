@@ -1,21 +1,38 @@
 import type { CipherListView } from "@bitwarden/sdk-internal";
+import type { Page } from "../../autofill/page";
+import { CipherRepromptType } from "@bitwarden/sdk-internal";
 import { useSearchParams } from "@solidjs/router";
 import { createMemo, For, onSettled, Show, useContext } from "solid-js";
 import { searchItems } from "../../bitwarden/search";
+import { isForPage } from "../../bitwarden/websites";
 import { ScrollArea } from "../../components/ScrollArea";
 import { ItemIcon } from "./ItemIcon";
-import { VaultContext } from "./VaultView";
+import { ItemMenu } from "./ItemMenu";
+import { PageContext, VaultContext } from "./VaultView";
 
 /** How far the list was scrolled when it was last on screen, for coming back from an item. */
 let lastScrollTop = 0;
 
 export function ItemList() {
   const vault = useContext(VaultContext);
+  const page = useContext(PageContext);
+
+  const forPage = createMemo(() => {
+    const url = page()?.url;
+
+    return new Set(url === undefined ? [] : vault().items.filter(item => isForPage(item, url)));
+  });
 
   // The query is in the address, so that it is still there after going back from an item.
   const [params, setParams] = useSearchParams<{ q: string }>();
   const query = () => params.q ?? "";
-  const found = createMemo(() => searchItems(vault().items, query()));
+
+  // The logins for the current page come first.
+  const found = createMemo(() => {
+    const items = searchItems(vault().items, query());
+
+    return [...items.filter(item => forPage().has(item)), ...items.filter(item => !forPage().has(item))];
+  });
 
   let input!: HTMLInputElement;
   let list!: HTMLDivElement;
@@ -48,7 +65,7 @@ export function ItemList() {
       <ScrollArea ref={element => list = element} onScroll={() => lastScrollTop = list.scrollTop}>
         <ul class="m-0 list-none px-0">
           <For each={found()} fallback={<li class="px-4 py-2 text-detail">{query() === "" ? "The vault is empty." : "Nothing found."}</li>}>
-            {item => <ItemRow item={item} />}
+            {item => <ItemRow item={item} page={forPage().has(item) ? page() : undefined} />}
           </For>
         </ul>
         <Show when={vault().unreadable > 0}>
@@ -61,10 +78,13 @@ export function ItemList() {
   );
 }
 
-function ItemRow(props: { item: CipherListView }) {
+/** An item of the list. `page` is there when the item is a login for it. */
+function ItemRow(props: { item: CipherListView; page: Page | undefined }) {
+  const fillablePage = () => props.item.reprompt === CipherRepromptType.None ? props.page : undefined;
+
   return (
-    <li>
-      <a class="flex items-center gap-3 px-4 py-1.5 text-text no-underline hover:bg-hover" href={`#/items/${props.item.id}`}>
+    <li class="flex flex-wrap items-center hover:bg-hover">
+      <a class="min-w-0 flex flex-1 items-center gap-3 px-4 py-1.5 text-text no-underline" href={`#/items/${props.item.id}`}>
         <ItemIcon item={props.item} />
         <div class="min-w-0">
           <div class="truncate">{props.item.name}</div>
@@ -73,6 +93,9 @@ function ItemRow(props: { item: CipherListView }) {
           </Show>
         </div>
       </a>
+      <Show when={fillablePage()}>
+        {page => <ItemMenu item={props.item} page={page()} />}
+      </Show>
     </li>
   );
 }

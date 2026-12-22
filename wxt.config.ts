@@ -7,7 +7,9 @@ export default defineConfig({
   imports: false,
   manifest: {
     name: "prettypass",
-    permissions: ["storage"],
+
+    // With `activeTab` a click on the extension's icon gives access to the page in the current tab, and to no other.
+    permissions: ["storage", "activeTab", "scripting"],
 
     // The address of the server is only known when the user types it, so access to it is asked for then.
     optional_host_permissions: ["https://*/*", "http://*/*"],

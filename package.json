@@ -20,7 +20,8 @@
     "@solidjs/web": "^2.0.5",
     "class-variance-authority": "^0.7.1",
     "overlayscrollbars": "^2.17.1",
-    "solid-js": "^2.0.5"
+    "solid-js": "^2.0.5",
+    "tldts": "^7.6.10"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
