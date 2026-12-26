@@ -2,6 +2,7 @@ import type { ServerUrls } from "./server";
 import { init_sdk, LogLevel, ManagedSettingsClient, PasswordManagerClient } from "@bitwarden/sdk-internal";
 import * as bindings from "@bitwarden/sdk-internal/bitwarden_wasm_internal_bg.js";
 import wasmUrl from "@bitwarden/sdk-internal/bitwarden_wasm_internal_bg.wasm?url";
+import pMemoize from "p-memoize";
 
 /**
  * The version of Bitwarden's own extension that this one is compatible with.
@@ -10,14 +11,8 @@ import wasmUrl from "@bitwarden/sdk-internal/bitwarden_wasm_internal_bg.wasm?url
  */
 export const clientVersion = "2026.11.2";
 
-let loading: Promise<void> | undefined;
-
 /** Load the WebAssembly module of the SDK. Nothing of the SDK works before that. */
-export function loadSdk(): Promise<void> {
-  loading ??= instantiate();
-
-  return loading;
-}
+export const loadSdk = pMemoize(instantiate);
 
 async function instantiate() {
   const { instance } = await WebAssembly.instantiateStreaming(fetch(wasmUrl), {

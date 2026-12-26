@@ -1,6 +1,5 @@
 import type { Credentials } from "./form";
 import { browser } from "wxt/browser";
-import { fillForm } from "./form";
 
 /** A website that is open in a tab. */
 export interface Page {
@@ -21,9 +20,15 @@ export async function currentPage(): Promise<Page | undefined> {
 
 /** Fill what a page asks for. The form is not submitted. */
 export async function fillPage(page: Page, credentials: Credentials): Promise<void> {
+  const target = { tabId: page.tabId, allFrames: true };
+
+  await browser.scripting.executeScript({ target, files: ["/fillForm.js"] });
+
   const frames = await browser.scripting.executeScript({
-    target: { tabId: page.tabId, allFrames: true },
-    func: fillForm,
+    target,
+
+    // A document of another origin is a frame of another website, or a page that was opened in the tab in the meantime.
+    func: (origin: string, credentials: Credentials) => window.origin === origin && globalThis.fillForm(credentials),
     args: [new URL(page.url).origin, credentials],
   });
 

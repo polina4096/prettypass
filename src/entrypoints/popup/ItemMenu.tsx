@@ -1,6 +1,7 @@
 import type { CipherListView } from "@bitwarden/sdk-internal";
 import type { Page } from "../../autofill/page";
 import { createSignal, Show, useContext } from "solid-js";
+import { loadCredentials } from "../../autofill/credentials";
 import { fillPage } from "../../autofill/page";
 import { Menu, MenuItem } from "../../components/Menu";
 import { VaultContext } from "./VaultView";
@@ -14,26 +15,9 @@ export function ItemMenu(props: { item: CipherListView; page: Page }) {
   const vault = useContext(VaultContext);
   const [error, setError] = createSignal<string>();
 
-  /** `undefined` when the key can't be read, because the username and the password can still be filled then. */
-  const currentCode = (key: string) => {
-    try {
-      return vault().totp(key, Date.now()).code;
-    }
-    catch {
-      return undefined;
-    }
-  };
-
   const fill = async () => {
     try {
-      const { login } = await vault().open(String(props.item.id));
-
-      await fillPage(props.page, {
-        username: login?.username,
-        password: login?.password,
-        code: login?.totp && currentCode(login.totp),
-      });
-
+      await fillPage(props.page, await loadCredentials(vault(), String(props.item.id)));
       window.close();
     }
     catch (error) {

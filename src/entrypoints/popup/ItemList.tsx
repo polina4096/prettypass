@@ -80,7 +80,7 @@ export function ItemList() {
 
 /** An item of the list. `page` is there when the item is a login for it. */
 function ItemRow(props: { item: CipherListView; page: Page | undefined }) {
-  const fillablePage = () => props.item.reprompt === CipherRepromptType.None ? props.page : undefined;
+  const asksForPassword = () => props.item.reprompt === CipherRepromptType.Password;
 
   return (
     <li class="flex flex-wrap items-center hover:bg-hover">
@@ -93,7 +93,7 @@ function ItemRow(props: { item: CipherListView; page: Page | undefined }) {
           </Show>
         </div>
       </a>
-      <Show when={fillablePage()}>
+      <Show when={!asksForPassword() && props.page}>
         {page => <ItemMenu item={props.item} page={page()} />}
       </Show>
     </li>

@@ -1,4 +1,4 @@
-import type { CipherListView, LoginUriView } from "@bitwarden/sdk-internal";
+import type { CipherListView, LoginListView, LoginUriView } from "@bitwarden/sdk-internal";
 import type { ServerUrls } from "./server";
 import { UriMatchType } from "@bitwarden/sdk-internal";
 import { parse } from "tldts";
@@ -29,8 +29,14 @@ export function iconUrl(urls: ServerUrls, item: CipherListView): string | undefi
   return `${urls.icons}/${url.hostname}/icon.png`;
 }
 
+/** The login of an item. `undefined` when the item is of another kind, such as a card or a note. */
+export function loginOf(item: CipherListView): LoginListView | undefined {
+  // The SDK gives the kind as an object for some kinds and as a string for others, and `in` throws on a string.
+  return typeof item.type === "object" && "login" in item.type ? item.type.login : undefined;
+}
+
 function urisOf(item: CipherListView): LoginUriView[] {
-  return typeof item.type === "object" && "login" in item.type ? item.type.login.uris ?? [] : [];
+  return loginOf(item)?.uris ?? [];
 }
 
 /** Read the address of a website as it is typed. `undefined` when it is something else, such as `androidapp://com.example`. */

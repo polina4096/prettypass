@@ -1,30 +1,6 @@
 :root {
   color: var(--color-text);
   background-color: var(--color-bg);
-
-  color-scheme: light;
-
-  --color-text: theme("colors.neutral.900");
-  --color-bg: theme("colors.neutral.50");
-  --color-detail: theme("colors.neutral.500");
-  --color-faint: theme("colors.neutral.300");
-  --color-hover: theme("colors.neutral.200");
-  --color-accent: theme("colors.blue.600");
-  --color-on-accent: theme("colors.white");
-  --color-danger: theme("colors.red.700");
-}
-
-:root[data-kb-theme="dark"] {
-  color-scheme: dark;
-
-  --color-text: theme("colors.neutral.100");
-  --color-bg: theme("colors.neutral.900");
-  --color-detail: theme("colors.neutral.400");
-  --color-faint: theme("colors.neutral.700");
-  --color-hover: theme("colors.neutral.800");
-  --color-accent: theme("colors.blue.600");
-  --color-on-accent: theme("colors.white");
-  --color-danger: theme("colors.red.400");
 }
 
 /*
