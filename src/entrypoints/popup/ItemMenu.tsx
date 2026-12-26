@@ -1,5 +1,5 @@
-import type { CipherListView } from "@bitwarden/sdk-internal";
 import type { Page } from "../../autofill/page";
+import type { Item } from "../../bitwarden/vault";
 import { createSignal, Show, useContext } from "solid-js";
 import { loadCredentials } from "../../autofill/credentials";
 import { fillPage } from "../../autofill/page";
@@ -11,7 +11,7 @@ import { VaultContext } from "./VaultView";
  *
  * When that fails, the reason takes a line of its own, so the parent has to be a flex container that wraps.
  */
-export function ItemMenu(props: { item: CipherListView; page: Page }) {
+export function ItemMenu(props: { item: Item; page: Page }) {
   const vault = useContext(VaultContext);
   const [error, setError] = createSignal<string>();
 

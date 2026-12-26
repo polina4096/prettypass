@@ -1,5 +1,5 @@
-import type { CipherListView } from "@bitwarden/sdk-internal";
 import type { Page } from "../../autofill/page";
+import type { Item } from "../../bitwarden/vault";
 import { CipherRepromptType } from "@bitwarden/sdk-internal";
 import { useSearchParams } from "@solidjs/router";
 import { createMemo, For, onSettled, Show, useContext } from "solid-js";
@@ -79,7 +79,7 @@ export function ItemList() {
 }
 
 /** An item of the list. `page` is there when the item is a login for it. */
-function ItemRow(props: { item: CipherListView; page: Page | undefined }) {
+function ItemRow(props: { item: Item; page: Page | undefined }) {
   const asksForPassword = () => props.item.reprompt === CipherRepromptType.Password;
 
   return (

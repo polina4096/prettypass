@@ -1,8 +1,8 @@
-import type { CipherListView } from "@bitwarden/sdk-internal";
+import type { Item } from "./vault";
 import { websitesOf } from "./websites";
 
 /** The items that have every word of the query in their name, their subtitle or the address of a website. */
-export function searchItems(items: CipherListView[], query: string): CipherListView[] {
+export function searchItems(items: Item[], query: string): Item[] {
   const words = query.toLowerCase().split(/\s+/).filter(word => word !== "");
 
   return items.filter((item) => {

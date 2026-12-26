@@ -1,4 +1,4 @@
-import type { CipherListView, CipherView, PasswordManagerClient, TotpResponse } from "@bitwarden/sdk-internal";
+import type { CipherListView, CipherListViewType, CipherView, LoginListView, PasswordManagerClient, TotpResponse } from "@bitwarden/sdk-internal";
 import type { Profile } from "./api";
 import type { Session } from "./session";
 import { fetchSync } from "./api";
@@ -7,14 +7,25 @@ import { serverUrls } from "./server";
 import { validAccessToken } from "./session";
 import { iconUrl } from "./websites";
 
+/** The kind of an item, such as `"login"` or `"secureNote"`. */
+export type ItemKind = Extract<CipherListViewType, string> | (CipherListViewType extends infer T ? T extends object ? keyof T : never : never);
+
+/** An item of the vault, with what a list of them shows. */
+export interface Item extends Omit<CipherListView, "type"> {
+  kind: ItemKind;
+
+  /** What only a login has, such as its websites. `undefined` when the item is of another kind. */
+  login: LoginListView | undefined;
+}
+
 export interface Vault {
   /** The items by name, without the ones in the trash and in the archive. */
-  items: CipherListView[];
+  items: Item[];
 
   /** How many items could not be decrypted, and are not in `items`. */
   unreadable: number;
 
-  iconUrl: (item: CipherListView) => string | undefined;
+  iconUrl: (item: Item) => string | undefined;
 
   /** Decrypt everything there is about an item. */
   open: (id: string) => Promise<CipherView>;
@@ -37,7 +48,7 @@ export async function loadVault(session: Session): Promise<Vault> {
   const { successes, failures } = await client.vault().ciphers().decrypt_list_with_failures(kept);
 
   // An item whose name can't be decrypted still counts as a success to the SDK, and has an empty name.
-  const items = successes.filter(item => item.name !== "");
+  const items = successes.filter(item => item.name !== "").map(toItem);
 
   return {
     items: items.sort((a, b) => a.name.localeCompare(b.name)),
@@ -61,6 +72,15 @@ export async function loadVault(session: Session): Promise<Vault> {
 
       return client.vault().totp().generate_totp(key, time);
     },
+  };
+}
+
+/** The SDK gives the kind of an item as `"secureNote"` or as `{ login: … }`, which here is `kind` and `login`. */
+function toItem({ type, ...item }: CipherListView): Item {
+  return {
+    ...item,
+    kind: typeof type === "string" ? type : Object.keys(type)[0] as ItemKind,
+    login: typeof type === "object" && "login" in type ? type.login : undefined,
   };
 }
 

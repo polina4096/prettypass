@@ -1,5 +1,4 @@
-import type { CipherListView } from "@bitwarden/sdk-internal";
-import type { Vault } from "../bitwarden/vault";
+import type { Item, Vault } from "../bitwarden/vault";
 import { CipherRepromptType } from "@bitwarden/sdk-internal";
 import pMemoize, { pMemoizeClear } from "p-memoize";
 import { defineBackground } from "wxt/utils/define-background";
@@ -7,7 +6,7 @@ import { loadCredentials } from "../autofill/credentials";
 import { onMessage } from "../autofill/messages";
 import { currentSession } from "../bitwarden/session";
 import { loadVault } from "../bitwarden/vault";
-import { isForPage, loginOf } from "../bitwarden/websites";
+import { isForPage } from "../bitwarden/websites";
 
 export default defineBackground({
   // Without this WXT bundles everything the background imports into one file,
@@ -29,7 +28,7 @@ export default defineBackground({
         return [];
       }
 
-      const asksForPassword = (item: CipherListView) => item.reprompt === CipherRepromptType.Password;
+      const asksForPassword = (item: Item) => item.reprompt === CipherRepromptType.Password;
       return vault.items.filter(item => !asksForPassword(item) && isForPage(item, pageUrl));
     };
 
@@ -40,7 +39,7 @@ export default defineBackground({
         id: String(item.id),
         name: item.name,
         username: item.subtitle,
-        hasCode: loginOf(item)?.totp !== undefined,
+        hasCode: item.login?.totp !== undefined,
       }));
     });
 

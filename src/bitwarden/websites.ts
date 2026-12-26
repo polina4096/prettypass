@@ -1,15 +1,15 @@
-import type { CipherListView, LoginListView, LoginUriView } from "@bitwarden/sdk-internal";
 import type { ServerUrls } from "./server";
+import type { Item } from "./vault";
 import { UriMatchType } from "@bitwarden/sdk-internal";
 import { parse } from "tldts";
 
 /** The addresses of the websites of a login, as they were typed. Other items have none. */
-export function websitesOf(item: CipherListView): string[] {
+export function websitesOf(item: Item): string[] {
   return urisOf(item).flatMap(({ uri }) => uri ?? []);
 }
 
 /** Whether a login is for the page at an address, by the match detection that is set for each of its websites. */
-export function isForPage(item: CipherListView, pageUrl: string): boolean {
+export function isForPage(item: Item, pageUrl: string): boolean {
   return urisOf(item).some(({ uri, match }) => uri !== undefined && matches(uri, match ?? UriMatchType.Domain, pageUrl));
 }
 
@@ -18,7 +18,7 @@ export function isForPage(item: CipherListView, pageUrl: string): boolean {
  *
  * `undefined` when the item has no website on the internet, such as `androidapp://com.example` or `http://localhost`.
  */
-export function iconUrl(urls: ServerUrls, item: CipherListView): string | undefined {
+export function iconUrl(urls: ServerUrls, item: Item): string | undefined {
   const [website = ""] = websitesOf(item);
   const url = parseWebsite(website);
 
@@ -29,14 +29,8 @@ export function iconUrl(urls: ServerUrls, item: CipherListView): string | undefi
   return `${urls.icons}/${url.hostname}/icon.png`;
 }
 
-/** The login of an item. `undefined` when the item is of another kind, such as a card or a note. */
-export function loginOf(item: CipherListView): LoginListView | undefined {
-  // The SDK gives the kind as an object for some kinds and as a string for others, and `in` throws on a string.
-  return typeof item.type === "object" && "login" in item.type ? item.type.login : undefined;
-}
-
-function urisOf(item: CipherListView): LoginUriView[] {
-  return loginOf(item)?.uris ?? [];
+function urisOf(item: Item) {
+  return item.login?.uris ?? [];
 }
 
 /** Read the address of a website as it is typed. `undefined` when it is something else, such as `androidapp://com.example`. */
